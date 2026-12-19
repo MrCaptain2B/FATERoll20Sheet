@@ -2,7 +2,7 @@
   "id": "fco-roll20-evilhat-sheet",
   "title": "FCO Roll20-Style Sheet (Evil Hat)",
   "description": "Roll20-inspired character sheet for Fate Core Official (fate-core-official).",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": [{ "name": "ProxiGO" }],
   "compatibility": { "minimum": "13", "verified": "14" },
   "relationships": {
@@ -19,7 +19,7 @@
   "languages": [],
   "url": "https://github.com/MrCaptain2B/FATERoll20Sheet",
   "manifest": "https://github.com/MrCaptain2B/FATERoll20Sheet/releases/latest/download/module.json",
-  "download": "https://github.com/MrCaptain2B/FATERoll20Sheet/releases/download/v1.0.0/module.zip",
+  "download": "https://github.com/MrCaptain2B/FATERoll20Sheet/releases/download/v1.1.0/module.zip",
   "readme": "https://github.com/MrCaptain2B/FATERoll20Sheet/blob/main/README.md",
   "bugs": "https://github.com/MrCaptain2B/FATERoll20Sheet/issues",
   "changelog": "https://github.com/MrCaptain2B/FATERoll20Sheet/releases"

@@ -1,0 +1,185 @@
+<div class="r20fco-sheet r20fco-npc">
+  <header class="r20fco-header r20fco-header-npc">
+    <div class="r20fco-logo" aria-label="Fate Core">
+      {{#if logo}}<img src="{{logo}}" class="r20fco-logo-img" alt="Fate Core" />
+      {{else}}<span class="fate">FATE</span><span class="sub">CORE SYSTEM</span>{{/if}}
+      <span class="r20fco-npc-badge">NPC</span>
+    </div>
+    <div class="r20fco-id">
+      <label>Character Name</label>
+      <input type="text" name="name" value="{{document.name}}" />
+      <div class="r20fco-id-row">
+        <div class="r20fco-field"><label>Role / Description</label><input type="text" name="system.details.description.value" value="{{system.details.description.value}}" /></div>
+        <div class="r20fco-field"><label>Pronouns</label><input type="text" name="system.details.pronouns.value" value="{{system.details.pronouns.value}}" /></div>
+      </div>
+    </div>
+    <div class="r20fco-stats r20fco-stats-npc">
+      <div class="r20fco-stat"><label>Refresh</label><input type="number" name="system.details.fatePoints.refresh" value="{{system.details.fatePoints.refresh}}" /></div>
+      <div class="r20fco-stat"><label>Fate Points</label><input type="number" name="system.details.fatePoints.current" value="{{system.details.fatePoints.current}}" /></div>
+      <div class="r20fco-stat"><label>Boosts</label><input type="number" name="system.details.fatePoints.boosts" value="{{system.details.fatePoints.boosts}}" min="0" /></div>
+    </div>
+  </header>
+
+  <section class="r20fco-body r20fco-body-npc">
+    <div class="r20fco-left">
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">Aspects {{#if editable}}<button type="button" class="r20fco-mini-btn" data-action="addAspect" title="Add aspect">+</button>{{/if}}</div>
+        <div class="r20fco-card-body">
+          <div class="r20fco-aspects">
+            {{#each aspects}}
+            <div class="r20fco-aspect-row">
+              <input class="atype-input" type="text" data-aspect-key="{{this._key}}" data-field="name" value="{{this.name}}" />
+              <input type="text" data-aspect-key="{{this._key}}" data-field="value" value="{{this.value}}" />
+              {{#if ../editable}}<button type="button" class="r20fco-icon-btn" data-action="delAspect" data-key="{{this._key}}" title="Delete"><i class="fas fa-trash"></i></button>{{/if}}
+            </div>
+            {{else}}<div class="r20fco-empty">No aspects.</div>{{/each}}
+          </div>
+        </div>
+      </section>
+
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">{{skillsLabel}} {{#if editable}}<button type="button" class="r20fco-mini-btn" data-action="addSkill" title="Add skill">+</button>{{/if}}</div>
+        <div class="r20fco-card-body">
+          <div class="r20fco-skill-list">
+            {{#each skillColumns}}
+            <div class="r20fco-skill-rank-row">
+              <div class="rank-cap"><span class="bonus">{{this.bonus}}</span><span class="label">{{this.label}}</span></div>
+              <div class="rank-skills">
+                {{#each this.skills}}
+                <div class="r20fco-skill-pill" data-skill="{{this.name}}">
+                  <span class="name">{{this.name}}</span>
+                  {{#if ../../editable}}<i class="fas fa-dice r20fco-roll-skill" data-skill="{{this.name}}" title="Roll (right-click for modified roll)"></i>{{/if}}
+                </div>
+                {{/each}}
+                {{#unless this.skills.length}}<span class="r20fco-skill-empty">—</span>{{/unless}}
+              </div>
+            </div>
+            {{/each}}
+          </div>
+          {{#if editable}}
+          <details class="r20fco-edit-details"><summary>Edit skills list</summary>
+            <div class="r20fco-edit-list">
+              {{#each allSkills}}
+              <div class="r20fco-edit-row {{#if this.hidden}}is-hidden{{/if}}">
+                <input type="text" data-edit-skill-key="{{this._key}}" data-edit-sfield="name" value="{{this.name}}" placeholder="Skill name" />
+                <input type="number" class="rank" data-edit-skill-key="{{this._key}}" data-edit-sfield="rank" value="{{this.rank}}" />
+                <label class="r20fco-hidden-toggle" title="Hide from the main skill list"><input type="checkbox" data-edit-skill-key="{{this._key}}" data-edit-sfield="hidden" {{#if this.hidden}}checked{{/if}} /> Hidden</label>
+                <button type="button" class="r20fco-icon-btn" data-action="delSkill" data-key="{{this._key}}" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+              {{/each}}
+            </div>
+          </details>
+          {{/if}}
+        </div>
+      </section>
+
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">Stunts <span class="r20fco-sub">({{stuntCount}})</span> {{#if editable}}<button type="button" class="r20fco-mini-btn" data-action="addStunt" title="Add stunt">+</button>{{/if}}</div>
+        <div class="r20fco-card-body">
+          <div class="r20fco-stunts">
+            {{#each stunts}}
+            <div class="r20fco-stunt">
+              <div class="r20fco-stunt-head">
+                {{#if ../editable}}
+                <input class="stunt-name" type="text" data-stunt-key="{{this._key}}" data-stfield="name" value="{{this.name}}" />
+                <input class="stunt-skill" type="text" data-stunt-key="{{this._key}}" data-stfield="linked_skill" value="{{this.linked_skill}}" placeholder="Skill" />
+                <button type="button" class="r20fco-icon-btn" data-action="delStunt" data-key="{{this._key}}" title="Delete"><i class="fas fa-trash"></i></button>
+                {{else}}
+                <span class="name">{{this.name}}</span>{{#if this.linked_skill}}<span class="skill">({{this.linked_skill}})</span>{{/if}}
+                {{/if}}
+              </div>
+              {{#if ../editable}}
+              <textarea class="stunt-desc-edit" data-stunt-key="{{this._key}}" data-stfield="description">{{this.description}}</textarea>
+              {{else}}
+              <div class="desc">{{{this.richDesc}}}</div>
+              {{/if}}
+            </div>
+            {{else}}<div class="r20fco-empty">No stunts.</div>{{/each}}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="r20fco-right">
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">Stress {{#if editable}}<button type="button" class="r20fco-mini-btn" data-action="addTrack" data-kind="stress" title="Add stress track">+</button>{{/if}}</div>
+        <div class="r20fco-card-body">
+          {{#each tracks}}
+          <div class="r20fco-track" data-track="{{this.name}}">
+            <div class="r20fco-track-head">
+              {{#if ../editable}}
+              <input class="track-name r20fco-track-name-input" type="text" data-track-key="{{this._key}}" data-track-sfield="name" value="{{this.name}}" />
+              {{else}}
+              <div class="track-name">{{this.name}}</div>
+              {{/if}}
+              {{#if this.category}}<div class="track-cat">{{this.category}}</div>{{/if}}
+              {{#if ../editable}}
+              <div class="r20fco-track-ctrls">
+                <button type="button" class="r20fco-icon-btn" data-action="modTrackBoxes" data-key="{{this._key}}" data-delta="1" title="Add box">+</button>
+                <button type="button" class="r20fco-icon-btn" data-action="modTrackBoxes" data-key="{{this._key}}" data-delta="-1" title="Remove box">−</button>
+                <button type="button" class="r20fco-icon-btn" data-action="delTrack" data-key="{{this._key}}" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+              {{/if}}
+            </div>
+            <div class="r20fco-boxes">
+              {{#each this.box_values}}
+              <label class="r20fco-box">
+                <input type="checkbox" data-track-key="{{../_key}}" data-box-index="{{this.index}}" data-next="{{#if this.value}}false{{else}}true{{/if}}" {{#if this.value}}checked{{/if}} />
+                <span class="mark"><span>{{this.label}}</span></span>
+              </label>
+              {{/each}}
+            </div>
+            {{#unless this.box_values.length}}{{#if this.harm}}<div class="r20fco-track-harm">Absorbs {{this.harm}}</div>{{/if}}{{/unless}}
+          </div>
+          {{else}}<div class="r20fco-empty">No stress tracks.</div>{{/each}}
+        </div>
+      </section>
+
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">Consequences</div>
+        <div class="r20fco-card-body">
+          <div class="r20fco-consequences">
+            {{#each consequences}}
+            <div class="r20fco-consequence {{#if this.isMild}}is-mild{{/if}}">
+              <div class="r20fco-consequence-head">
+                <div class="r20fco-consequence-name">{{this.name}}</div>
+                <div class="r20fco-consequence-meta">Absorbs {{this.harm}}</div>
+              </div>
+              <div class="r20fco-consequence-row">
+                {{#if this.box_values.length}}
+                <div class="r20fco-boxes r20fco-consequence-boxes">
+                  {{#each this.box_values}}
+                  <label class="r20fco-box">
+                    <input type="checkbox" data-track-key="{{../_key}}" data-box-index="{{this.index}}" data-next="{{#if this.value}}false{{else}}true{{/if}}" {{#if this.value}}checked{{/if}} />
+                    <span class="mark"><span>{{this.label}}</span></span>
+                  </label>
+                  {{/each}}
+                </div>
+                {{/if}}
+                {{#if ../editable}}
+                <input type="text" class="r20fco-consequence-input {{#if this.isMild}}is-mild{{/if}}" name="system.tracks.{{this._key}}.aspect.name" value="{{this.aspect.name}}" placeholder="Write consequence..." />
+                {{else}}
+                <div class="r20fco-track-aspect-static r20fco-consequence-static">{{#if this.aspect.name}}{{this.aspect.name}}{{else}}&nbsp;{{/if}}</div>
+                {{/if}}
+              </div>
+            </div>
+            {{else}}<div class="r20fco-empty">No consequences.</div>{{/each}}
+          </div>
+        </div>
+      </section>
+
+      <section class="r20fco-section r20fco-card">
+        <div class="r20fco-title">Notes</div>
+        <div class="r20fco-card-body">
+          {{#if editable}}
+          <prose-mirror class="r20fco-notes" name="system.details.notes.value" data-document-u-u-i-d="{{document.uuid}}" value="{{system.details.notes.value}}" toggled="true" collaborate="true">
+            {{{notesRich}}}
+          </prose-mirror>
+          {{else}}
+          <div class="r20fco-notes-display">{{{notesRich}}}</div>
+          {{/if}}
+        </div>
+      </section>
+    </aside>
+  </section>
+</div>

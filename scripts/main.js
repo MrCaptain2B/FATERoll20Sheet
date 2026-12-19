@@ -133,13 +133,25 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
   }
   async #enrich(text) { try { return await foundry.applications.ux.TextEditor.implementation.enrichHTML(text, { secrets: this.document.isOwner, relativeTo: this.document }); } catch { return text; } }
 
+  _onChangeForm(formConfig, event) {
+    const ev = event ?? formConfig;
+    const t = ev?.target;
+    if (t?.closest?.("[data-aspect-key],[data-stunt-key],[data-track-key],[data-edit-skill-key],[data-box-index]")) return;
+    return super._onChangeForm?.(formConfig, event);
+  }
+
   _onRender(context, options) {
     super._onRender(context, options);
     const root = this.element;
     this._applyFcoTheme();
     const scroller = root.querySelector(".r20fco-sheet");
     if (scroller && Number.isFinite(this._r20ScrollTop)) scroller.scrollTop = this._r20ScrollTop;
-    if (this._r20SkillsOpen) root.querySelector(".r20fco-edit-details")?.setAttribute("open", "");
+    const skillsDetails = root.querySelector(".r20fco-edit-details");
+    if (skillsDetails) {
+      skillsDetails.open = !!this._r20SkillsOpen;
+      this._r20SkillsOpen = false;
+      skillsDetails.addEventListener("toggle", () => { this._r20SkillsOpen = skillsDetails.open; });
+    }
 
     const saveScroll = () => { const sc = root.querySelector(".r20fco-sheet"); if (sc) this._r20ScrollTop = sc.scrollTop; };
     root.addEventListener('click', (e) => { if (e.target?.closest?.('[data-action]')) saveScroll(); }, {capture:true});
@@ -161,13 +173,15 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
     });
 
     root.querySelectorAll("[data-aspect-key][data-field]").forEach(el => el.addEventListener("change", async (e) => {
+      e.preventDefault(); e.stopPropagation();
       if (!this.isEditable) return;
       const key = e.currentTarget.dataset.aspectKey; const field = e.currentTarget.dataset.field; const value = e.currentTarget.value;
       const aspects = foundry.utils.deepClone(this.document.system.aspects ?? {}); if (!aspects[key]) return;
+      saveScroll();
       if (field === "name") {
         const old = aspects[key]; const newName = value.trim() || old.name || "Aspect"; const newKey = this.#safeKey(aspects, newName, key);
         const updated = { ...old, name: newName };
-        if (newKey !== key) { delete aspects[key]; aspects[newKey] = updated; await this.document.update({ "system.aspects": aspects }); }
+        if (newKey !== key) await this.document.update({ [`system.aspects.-=${key}`]: null, [`system.aspects.${newKey}`]: updated });
         else await this.document.update({ [`system.aspects.${key}.name`]: newName });
       } else {
         await this.document.update({ [`system.aspects.${key}.${field}`]: value });
@@ -175,6 +189,7 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
     }));
 
     root.querySelectorAll("[data-edit-skill-key][data-edit-sfield]").forEach(el => el.addEventListener("change", async (e) => {
+      e.preventDefault(); e.stopPropagation();
       if (!this.isEditable) return;
       const targetEl = e.currentTarget;
       const key = targetEl.dataset.editSkillKey; const field = targetEl.dataset.editSfield;
@@ -185,7 +200,7 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
       if (field === "name") {
         const old = skills[key]; const newName = String(value).trim() || old.name || "Skill"; const newKey = this.#safeKey(skills, newName, key);
         const updated = { ...old, name: newName };
-        if (newKey !== key) { delete skills[key]; skills[newKey] = updated; await this.document.update({ "system.skills": skills }); }
+        if (newKey !== key) await this.document.update({ [`system.skills.-=${key}`]: null, [`system.skills.${newKey}`]: updated });
         else await this.document.update({ [`system.skills.${key}.name`]: newName });
       } else if (field === "rank") {
         const rank = Number(value || 0);
@@ -196,13 +211,15 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
     }));
 
     root.querySelectorAll("[data-stunt-key][data-stfield]").forEach(el => el.addEventListener("change", async (e) => {
+      e.preventDefault(); e.stopPropagation();
       if (!this.isEditable) return;
       const key = e.currentTarget.dataset.stuntKey; const field = e.currentTarget.dataset.stfield; const value = e.currentTarget.value;
       const stunts = foundry.utils.deepClone(this.document.system.stunts ?? {}); if (!stunts[key]) return;
+      saveScroll();
       if (field === "name") {
         const old = stunts[key]; const newName = value.trim() || old.name || "Stunt"; const newKey = this.#safeKey(stunts, newName, key);
         const updated = { ...old, name: newName };
-        if (newKey !== key) { delete stunts[key]; stunts[newKey] = updated; await this.document.update({ "system.stunts": stunts }); }
+        if (newKey !== key) await this.document.update({ [`system.stunts.-=${key}`]: null, [`system.stunts.${newKey}`]: updated });
         else await this.document.update({ [`system.stunts.${key}.name`]: newName });
       } else {
         await this.document.update({ [`system.stunts.${key}.${field}`]: value });
@@ -210,15 +227,17 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
     }));
 
     root.querySelectorAll("[data-track-key][data-track-sfield]").forEach(el => el.addEventListener("change", async (e) => {
+      e.preventDefault(); e.stopPropagation();
       if (!this.isEditable) return;
       const key = e.currentTarget.dataset.trackKey; const field = e.currentTarget.dataset.trackSfield; const value = e.currentTarget.value;
       const tracks = foundry.utils.deepClone(this.document.system.tracks ?? {}); if (!tracks[key] || field !== "name") return;
+      saveScroll();
       const old = tracks[key]; const newName = value.trim() || old.name || "Track";
       const base = (typeof fcoConstants !== "undefined" && fcoConstants.tob64) ? fcoConstants.tob64(newName) : newName;
       let newKey = base || newName || key;
       if (newKey !== key) while (tracks[newKey]) newKey = `${base}_${foundry.utils.randomID(4)}`;
       const updated = { ...old, name: newName };
-      if (newKey !== key) { delete tracks[key]; tracks[newKey] = updated; await this.document.update({ "system.tracks": tracks }); }
+      if (newKey !== key) await this.document.update({ [`system.tracks.-=${key}`]: null, [`system.tracks.${newKey}`]: updated });
       else await this.document.update({ [`system.tracks.${key}.name`]: newName });
     }));
   }
@@ -325,6 +344,20 @@ class FcoRoll20Sheet extends foundry.applications.api.HandlebarsApplicationMixin
 
 
 
+class FcoRoll20NpcSheet extends FcoRoll20Sheet {
+  static DEFAULT_OPTIONS = {
+    classes: ["fco-roll20-evilhat-sheet", "actor", "npc"],
+    position: { width: 920, height: 760 },
+    window: { resizable: true, contentClasses: ["r20fco-window"] }
+  };
+
+  static PARTS = {
+    body: { template: `modules/${MODULE_ID}/templates/npc-sheet.hbs`, scrollable: [".r20fco-sheet"] }
+  };
+
+  get title() { return `${this.document.name} - Roll20 NPC`; }
+}
+
 function refreshRoll20Sheets() {
   for (const app of foundry.applications.instances.values()) {
     if (app instanceof FcoRoll20Sheet) app.render();
@@ -332,8 +365,9 @@ function refreshRoll20Sheets() {
 }
 
 Hooks.once("init", () => {
-  Actors.registerSheet(SYSTEM_ID, FcoRoll20Sheet, { makeDefault: false, label: "Roll20-Style (Evil Hat / ProxiGO)" });
-  log("Sheet registered");
+  Actors.registerSheet(SYSTEM_ID, FcoRoll20Sheet, { makeDefault: false, label: "Roll20-Style (Evil Hat / ProxiGO)", types: ["fate-core-official"] });
+  Actors.registerSheet(SYSTEM_ID, FcoRoll20NpcSheet, { makeDefault: false, label: "Roll20-Style NPC (Evil Hat / ProxiGO)", types: ["fate-core-official"] });
+  log("Sheets registered");
 });
 
 Hooks.on("updateSetting", (setting) => {
